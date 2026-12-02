@@ -1,0 +1,19 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "leaderboard": {
+      ".read": true,
+      ".indexOn": ["mmr"]
+    },
+    "cityBoards": {
+      ".read": true
+    },
+    "war": {
+      ".read": true
+    },
+    "config": {
+      ".read": true
+    }
+  }
+}

@@ -1,0 +1,22 @@
+# Gradle & Android
+.gradle/
+build/
+**/build/
+android/libs/
+local.properties
+server/.env
+server/service-account.json
+*.iml
+.idea/
+.cxx/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.keystore
+*.jks
+publish/
+art/meshy/
+.DS_Store
+Thumbs.db

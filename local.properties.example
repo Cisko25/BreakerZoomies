@@ -1,0 +1,8 @@
+# Copy to local.properties (git-ignored) and fill in your values.
+# NOTE: Never put GOOGLE_CLIENT_SECRET here. Secrets stay in server/.env only.
+sdk.dir=C\:\\Users\\franc\\AppData\\Local\\Android\\Sdk
+GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+GOOGLE_REDIRECT_URI=https://breakerzoomies.netlify.app/google-callback.html
+API_BASE_URL=http://192.168.1.100:8080
+WS_URL=ws://192.168.1.100:8080
+FIREBASE_DB_URL=https://breakerzoomies-dev-default-rtdb.firebaseio.com
