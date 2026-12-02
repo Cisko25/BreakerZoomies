@@ -6,7 +6,7 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration
 import com.breakerzoomies.client.ArenaConfig
 import com.breakerzoomies.client.BreakerZoomiesGame
 import com.breakerzoomies.shared.model.Faction
-import com.breakerzoomies.shared.sim.PlayerInput
+import com.breakerzoomies.shared.sim.BotAi
 import com.breakerzoomies.shared.sim.Simulation
 
 fun main(args: Array<String>) {
@@ -24,24 +24,21 @@ fun main(args: Array<String>) {
         }
     }
 
-    // Headless soak test (no OpenGL window required)
+    // Headless 3v3 bot soak test (no OpenGL window required)
     if (headlessTicks > 0) {
         val sim = Simulation()
-        val player = sim.setupSandbox(side, heroId)
-        repeat(headlessTicks) { tick ->
-            sim.step(
-                mapOf(
-                    player.id to PlayerInput(
-                        seq = tick,
-                        moveX = if ((tick / 60) % 2 == 0) 1f else -1f,
-                        moveY = if ((tick / 90) % 2 == 0) 0.5f else -0.5f,
-                        attackPressed = (tick % 20 == 0),
-                        jumpLayerPressed = (tick % 45 == 0)
-                    )
-                )
-            )
+        val player = sim.setupMatch3v3(side, heroId)
+        repeat(headlessTicks) {
+            if (sim.world.winner != null) return@repeat
+            val playerBotInput = BotAi.computeInput(player, sim.world, sim.map)
+            sim.step(mapOf(player.id to playerBotInput))
         }
-        println("Headless soak OK: ticks=${sim.world.tick}, elapsed=${sim.world.elapsedSec}s, player=(${player.x}, ${player.y}) layer=${player.layer}")
+        val totalBusted = sim.world.entities.values.sumOf { it.bustedCount }
+        println(
+            "Headless 3v3 soak OK: ticks=${sim.world.tick}, elapsed=${"%.1f".format(sim.world.elapsedSec)}s, " +
+                "winner=${sim.world.winner ?: "IN_PROGRESS"}, kills=Cats ${sim.world.catsKills} vs Dogs ${sim.world.dogsKills}, " +
+                "totalBusted=$totalBusted"
+        )
         return
     }
 
@@ -52,7 +49,7 @@ fun main(args: Array<String>) {
     }
 
     val lwjglConfig = Lwjgl3ApplicationConfiguration().apply {
-        setTitle("Breaker Zoomies — $titleSuffix  [WASD move | E jump furniture | Space attack | Tab Cat/Dog]")
+        setTitle("Breaker Zoomies — $titleSuffix  [WASD move | Space atk | Q/F/R skills | E jump | C sit]")
         setWindowedMode(winW, winH)
         setForegroundFPS(60)
         useVsync(true)

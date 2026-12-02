@@ -100,7 +100,7 @@ private fun LobbyScreen(
             letterSpacing = 1.5.sp
         )
         Text(
-            text = "M1 House Sandbox  •  Cats vs Dogs 2D MOBA",
+            text = "M2 Offline 3v3 vs Bots  •  The Owner, Noise & Treat Time",
             fontSize = 13.sp,
             color = Color(0xFF94A3B8)
         )
@@ -200,7 +200,7 @@ private fun LobbyScreen(
             colors = ButtonDefaults.buttonColors(containerColor = accent)
         ) {
             Text(
-                text = "ENTER HOUSE SANDBOX AS ${selectedHero.name.uppercase()}",
+                text = "PLAY 3v3 VS BOTS AS ${selectedHero.name.uppercase()}",
                 fontWeight = FontWeight.Black,
                 fontSize = 15.sp,
                 color = Color.White

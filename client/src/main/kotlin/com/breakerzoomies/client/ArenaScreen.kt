@@ -8,7 +8,6 @@ import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.utils.viewport.ExtendViewport
 import com.breakerzoomies.client.hud.ArenaHud
 import com.breakerzoomies.client.render.LayeredHouseRenderer
-import com.breakerzoomies.shared.model.Faction
 import com.breakerzoomies.shared.sim.Simulation
 
 class ArenaScreen(
@@ -16,15 +15,16 @@ class ArenaScreen(
 ) : ScreenAdapter() {
 
     private val camera = OrthographicCamera()
-    // Fold-5-friendly viewport: extends cleanly between 23:9 cover and 6:5 inner screen without distortion
     private val viewport = ExtendViewport(18f, 10.125f, 24f, 14f, camera)
 
-    private val host = LocalMatchHost(config.initialFaction, config.initialHeroId)
+    private val host = LocalMatchHost(config.initialFaction, config.initialHeroId, is3v3Match = true)
     private val renderer = LayeredHouseRenderer()
     private val hud = ArenaHud(
         onSwitchFaction = {
-            val next = if (host.player.faction == Faction.CATS) Faction.DOGS else Faction.CATS
-            host.switchSandboxHero(next, null)
+            host.restartMatch(host.player.faction.opposite(), null)
+        },
+        onPlayAgain = {
+            host.restartMatch(host.player.faction, host.player.hero.id)
         },
         onExit = config.onExitRequested
     )
@@ -46,14 +46,15 @@ class ArenaScreen(
             moveX = hud.pollMoveX(),
             moveY = hud.pollMoveY(),
             attackPressed = hud.consumeAttack(),
-            jumpPressed = hud.consumeJump()
+            jumpPressed = hud.consumeJump(),
+            skillSlot = hud.consumeSkill(),
+            sitHeld = hud.pollSitHeld()
         )
         if (events.isNotEmpty()) {
             renderer.addEvents(events)
             events.forEach { config.onFeedback(it.type) }
         }
 
-        // Smooth camera follow clamped inside House bounds
         val map = host.simulation.map
         val halfW = viewport.worldWidth * 0.5f
         val halfH = viewport.worldHeight * 0.5f
@@ -77,7 +78,7 @@ class ArenaScreen(
 
         val nearFurn = host.player.hero.canClimbFurniture &&
             map.findNearestFurniture(host.player.x, host.player.y, Simulation.JUMP_REACH_METERS) != null
-        hud.render(host.player, nearFurn)
+        hud.render(host.simulation.world, host.player, nearFurn)
     }
 
     override fun dispose() {
